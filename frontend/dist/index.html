@@ -2,24 +2,817 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>动漫网站</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的动漫网站 - 完整功能版（含徽章+管理员权限）</title>
   <style>
-    body { text-align: center; margin-top: 50px; }
-    h1 { color: #2c3e50; }
-    .api-test { margin-top: 20px; padding: 10px; background: #f5f5f5; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "微软雅黑", "Helvetica Neue", sans-serif;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      color: #333;
+    }
+
+    /* 导航栏样式 */
+    .nav {
+      background-color: #2c3e50;
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-menu a {
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+
+    .nav-menu a:hover {
+      color: #3498db;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      outline: none;
+      min-width: 180px;
+    }
+
+    .search-btn {
+      padding: 6px 16px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .search-btn:hover {
+      background-color: #2980b9;
+    }
+
+    /* 管理员区域 */
+    .admin-area {
+      color: white;
+    }
+
+    .admin-btn {
+      padding: 6px 16px;
+      background-color: #e67e22;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .admin-btn:hover {
+      background-color: #d35400;
+    }
+
+    .admin-status {
+      color: #f1c40f;
+      font-weight: bold;
+      display: none; /* 默认隐藏 */
+    }
+
+    /* 后端接口测试区 */
+    .api-test {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 12px 20px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .api-status {
+      color: #27ae60;
+      font-weight: bold;
+    }
+
+    /* 管理员操作面板（仅登录后可见） */
+    .admin-panel {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      border-left: 4px solid #e67e22;
+      display: none; /* 默认隐藏 */
+    }
+
+    .panel-title {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #2c3e50;
+    }
+
+    .badge-assign {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .assign-input {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      outline: none;
+      width: 200px;
+    }
+
+    .assign-select {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      outline: none;
+      width: 150px;
+    }
+
+    .assign-btn {
+      padding: 8px 20px;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .assign-btn:hover {
+      background-color: #219a52;
+    }
+
+    /* 动漫分类标题 */
+    .section-title {
+      max-width: 1200px;
+      margin: 30px auto 20px;
+      padding: 0 20px;
+      font-size: 22px;
+      color: #2c3e50;
+      border-left: 4px solid #3498db;
+      padding-left: 16px;
+    }
+
+    /* 动漫列表容器 */
+    .anime-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    /* 动漫卡片 */
+    .anime-card {
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .anime-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .anime-cover {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+
+    .anime-info {
+      padding: 16px;
+    }
+
+    .anime-name {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .anime-desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 徽章样式（核心功能） */
+    .badge-area {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: white;
+      font-weight: 500;
+    }
+
+    /* 不同徽章样式区分 */
+    .badge-hot {
+      background-color: #e74c3c; /* 热门爱好者 - 红色 */
+    }
+
+    .badge-new {
+      background-color: #3498db; /* 新番追更人 - 蓝色 */
+    }
+
+    .badge-classic {
+      background-color: #9b59b6; /* 经典怀旧党 - 紫色 */
+    }
+
+    .badge-admin {
+      background-color: #e67e22; /* 管理员专属 - 橙色 */
+    }
+
+    .badge-vip {
+      background-color: #f1c40f; /* VIP用户 - 黄色 */
+    }
+
+    /* 用户列表（展示用户及徽章） */
+    .user-list {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin-bottom: 40px;
+    }
+
+    .user-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .user-item:last-child {
+      border-bottom: none;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .user-name {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    /* 管理员登录弹窗 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+    }
+
+    .modal-content {
+      background-color: white;
+      border-radius: 8px;
+      padding: 30px;
+      width: 350px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #2c3e50;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .modal-btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .modal-confirm {
+      padding: 8px 20px;
+      background-color: #e67e22;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .modal-confirm:hover {
+      background-color: #d35400;
+    }
+
+    .modal-cancel {
+      padding: 8px 20px;
+      background-color: #95a5a6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .modal-cancel:hover {
+      background-color: #7f8c8d;
+    }
+
+    /* 页脚 */
+    .footer {
+      background-color: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 40px;
+    }
   </style>
 </head>
 <body>
-  <h1>我的动漫网站</h1>
+  <!-- 导航栏（含管理员入口+分类导航+搜索） -->
+  <nav class="nav">
+    <div class="nav-container">
+      <div class="logo">我的动漫库</div>
+      <div class="nav-menu">
+        <a href="#hot">热门动漫</a>
+        <a href="#new">新番上线</a>
+        <a href="#classic">经典怀旧</a>
+        <a href="#users">用户徽章</a>
+        <a href="#about">关于网站</a>
+      </div>
+      <div class="search-box">
+        <input type="text" class="search-input" placeholder="搜索动漫名称...">
+        <button class="search-btn" onclick="searchAnime()">搜索</button>
+      </div>
+      <div class="admin-area">
+        <button class="admin-btn" id="adminLoginBtn" onclick="openAdminModal()">管理员登录</button>
+        <span id="adminStatus" class="admin-status">已登录（管理员）</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 后端接口测试区 -->
   <div class="api-test">
-    <p>测试后端接口：<span id="apiResult">加载中...</span></p>
+    后端接口连接状态：<span id="api-status" class="api-status">加载中...</span>
   </div>
+
+  <!-- 管理员操作面板（核心权限功能，默认隐藏） -->
+  <div class="admin-panel" id="adminPanel">
+    <h3 class="panel-title">管理员专属操作面板 - 徽章分配</h3>
+    <div class="badge-assign">
+      <input type="text" class="assign-input" id="userNameInput" placeholder="输入用户名">
+      <select class="assign-select" id="badgeTypeSelect">
+        <option value="">选择徽章类型</option>
+        <option value="badge-hot">热门爱好者（红）</option>
+        <option value="badge-new">新番追更人（蓝）</option>
+        <option value="badge-classic">经典怀旧党（紫）</option>
+        <option value="badge-vip">VIP用户（黄）</option>
+      </select>
+      <button class="assign-btn" onclick="assignBadge()">分配徽章</button>
+    </div>
+    <p>提示：输入现有用户名（如：张三、李四），选择徽章类型即可完成分配</p>
+  </div>
+
+  <!-- 热门动漫板块 -->
+  <h2 class="section-title" id="hot">热门动漫推荐</h2>
+  <div class="anime-container">
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/1/200/280" alt="海贼王" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">海贼王</div>
+        <div class="anime-desc">路飞带领草帽团，为寻找One Piece展开的伟大航海冒险，热血与友情并存。</div>
+        <div class="badge-area">
+          <span class="badge badge-hot">热门顶流</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/2/200/280" alt="火影忍者" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">火影忍者</div>
+        <div class="anime-desc">漩涡鸣人从吊车尾成长为火影，守护木叶村与忍者世界的热血故事。</div>
+        <div class="badge-area">
+          <span class="badge badge-hot">热门顶流</span>
+          <span class="badge badge-classic">经典永存</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/3/200/280" alt="咒术回战" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">咒术回战</div>
+        <div class="anime-desc">虎杖悠仁吞下两面宿傩的手指，成为咒术师守护世界，对抗诅咒。</div>
+        <div class="badge-area">
+          <span class="badge badge-hot">热门顶流</span>
+          <span class="badge badge-new">新番爆款</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/4/200/280" alt="鬼灭之刃" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">鬼灭之刃</div>
+        <div class="anime-desc">炭治郎为拯救变成鬼的妹妹，加入鬼杀队，展开斩杀恶鬼的冒险。</div>
+        <div class="badge-area">
+          <span class="badge badge-hot">热门顶流</span>
+          <span class="badge badge-new">新番爆款</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/5/200/280" alt="进击的巨人" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">进击的巨人</div>
+        <div class="anime-desc">人类对抗巨人，揭开世界真相与自由的终极追求，剧情反转不断。</div>
+        <div class="badge-area">
+          <span class="badge badge-hot">热门顶流</span>
+          <span class="badge badge-classic">经典永存</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/6/200/280" alt="龙珠超" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">龙珠超</div>
+        <div class="anime-desc">孙悟空与贝吉塔继续修炼，对抗破坏神、吉连等强大敌人，守护宇宙。</div>
+        <div class="badge-area">
+          <span class="badge badge-hot">热门顶流</span>
+          <span class="badge badge-classic">经典永存</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新番上线板块 -->
+  <h2 class="section-title" id="new">新番上线</h2>
+  <div class="anime-container">
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/7/200/280" alt="间谍过家家 第二季" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">间谍过家家 第二季</div>
+        <div class="anime-desc">黄昏、约尔、安妮亚的伪装家庭日常，继续完成间谍任务，笑点密集。</div>
+        <div class="badge-area">
+          <span class="badge badge-new">新番爆款</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/8/200/280" alt="葬送的芙莉莲" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">葬送的芙莉莲</div>
+        <div class="anime-desc">精灵魔法师芙莉莲，踏上寻找逝去同伴记忆的冒险之旅，治愈又温暖。</div>
+        <div class="badge-area">
+          <span class="badge badge-new">新番爆款</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/9/200/280" alt="电锯人 第二季" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">电锯人 第二季</div>
+        <div class="anime-desc">电次加入公安，与恶魔战斗，展开黑暗又疯狂的故事。</div>
+        <div class="badge-area">
+          <span class="badge badge-new">新番爆款</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 经典怀旧板块 -->
+  <h2 class="section-title" id="classic">经典怀旧</h2>
+  <div class="anime-container">
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/10/200/280" alt="哆啦A梦" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">哆啦A梦</div>
+        <div class="anime-desc">大雄与哆啦A梦的奇妙冒险，各种神奇道具带来无限欢乐。</div>
+        <div class="badge-area">
+          <span class="badge badge-classic">经典永存</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/11/200/280" alt="名侦探柯南" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">名侦探柯南</div>
+        <div class="anime-desc">工藤新一变小后，以柯南身份破解各种疑难案件，寻找黑衣组织。</div>
+        <div class="badge-area">
+          <span class="badge badge-classic">经典永存</span>
+        </div>
+      </div>
+    </div>
+    <div class="anime-card">
+      <img src="https://picsum.photos/id/12/200/280" alt="圣斗士星矢" class="anime-cover">
+      <div class="anime-info">
+        <div class="anime-name">圣斗士星矢</div>
+        <div class="anime-desc">圣斗士们为守护雅典娜，穿上圣衣，展开与邪神的战斗。</div>
+        <div class="badge-area">
+          <span class="badge badge-classic">经典永存</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户徽章列表（展示所有用户及对应徽章） -->
+  <h2 class="section-title" id="users">用户徽章展示</h2>
+  <div class="user-list">
+    <div class="user-item">
+      <div class="user-info">
+        <img src="https://picsum.photos/id/1001/40/40" alt="用户头像" class="user-avatar">
+        <div class="user-name">张三</div>
+      </div>
+      <div class="badge-area" id="userZhangSan">
+        <span class="badge badge-hot">热门爱好者</span>
+        <span class="badge badge-vip">VIP用户</span>
+      </div>
+    </div>
+    <div class="user-item">
+      <div class="user-info">
+        <img src="https://picsum.photos/id/1002/40/40" alt="用户头像" class="user-avatar">
+        <div class="user-name">李四</div>
+      </div>
+      <div class="badge-area" id="userLiSi">
+        <span class="badge badge-new">新番追更人</span>
+      </div>
+    </div>
+    <div class="user-item">
+      <div class="user-info">
+        <img src="https://picsum.photos/id/1003/40/40" alt="用户头像" class="user-avatar">
+        <div class="user-name">王五</div>
+      </div>
+      <div class="badge-area" id="userWangWu">
+        <span class="badge badge-classic">经典怀旧党</span>
+      </div>
+    </div>
+    <div class="user-item">
+      <div class="user-info">
+        <img src="https://picsum.photos/id/1004/40/40" alt="管理员头像" class="user-avatar">
+        <div class="user-name">管理员</div>
+      </div>
+      <div class="badge-area">
+        <span class="badge badge-admin">网站管理员</span>
+        <span class="badge badge-vip">VIP用户</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理员登录弹窗 -->
+  <div class="modal" id="adminModal">
+    <div class="modal-content">
+      <h3 class="modal-title">管理员登录</h3>
+      <input type="text" class="modal-input" id="adminName" placeholder="输入管理员账号" value="admin">
+      <input type="password" class="modal-input" id="adminPwd" placeholder="输入管理员密码" value="123456">
+      <div class="modal-btn-group">
+        <button class="modal-cancel" onclick="closeAdminModal()">取消</button>
+        <button class="modal-confirm" onclick="doAdminLogin()">登录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="footer" id="about">
+    <p>我的动漫网站 © 2026 版权所有 | 含徽章功能+管理员权限 | 前后端已免费部署连通</p>
+  </footer>
+
   <script>
-    // 测试后端健康检查接口
-    fetch('https://cc2928847907.pythonanywhere.com/health')
-      .then(res => res.text())
-      .then(data => document.getElementById('apiResult').innerText = '成功！后端正常')
-      .catch(err => document.getElementById('apiResult').innerText = '失败：' + err.message);
+    // 全局变量：管理员登录状态
+    let isAdminLogin = false;
+    // 后端接口地址（替换为你的PythonAnywhere地址即可）
+    const backendUrl = "https://CC2928847907.pythonanywhere.com";
+
+    // 页面加载完成后执行
+    window.onload = function() {
+      // 测试后端接口连通性
+      testBackendApi();
+      // 初始化管理员状态（默认未登录）
+      updateAdminStatus();
+    };
+
+    // 1. 后端接口连通测试
+    function testBackendApi() {
+      fetch(backendUrl)
+        .then(res => {
+          if (res.ok) {
+            document.getElementById("api-status").textContent = "✅ 连接成功！后端正常运行";
+          } else {
+            document.getElementById("api-status").textContent = "❌ 连接失败！后端异常";
+            document.getElementById("api-status").style.color = "#e74c3c";
+          }
+        })
+        .catch(err => {
+          document.getElementById("api-status").textContent = "❌ 连接失败！请检查后端服务";
+          document.getElementById("api-status").style.color = "#e74c3c";
+          console.log("后端接口错误：", err);
+        });
+    }
+
+    // 2. 管理员登录相关功能
+    // 打开登录弹窗
+    function openAdminModal() {
+      document.getElementById("adminModal").style.display = "flex";
+    }
+
+    // 关闭登录弹窗
+    function closeAdminModal() {
+      document.getElementById("adminModal").style.display = "none";
+      // 清空密码框
+      document.getElementById("adminPwd").value = "";
+    }
+
+    // 执行管理员登录
+    function doAdminLogin() {
+      const adminName = document.getElementById("adminName").value.trim();
+      const adminPwd = document.getElementById("adminPwd").value.trim();
+
+      // 简易登录验证（可自行修改账号密码）
+      if (adminName === "admin" && adminPwd === "123456") {
+        isAdminLogin = true;
+        updateAdminStatus();
+        closeAdminModal();
+        alert("管理员登录成功！");
+      } else {
+        alert("管理员账号或密码错误！");
+      }
+    }
+
+    // 更新管理员登录状态显示
+    function updateAdminStatus() {
+      const loginBtn = document.getElementById("adminLoginBtn");
+      const statusText = document.getElementById("adminStatus");
+      const adminPanel = document.getElementById("adminPanel");
+
+      if (isAdminLogin) {
+        loginBtn.style.display = "none";
+        statusText.style.display = "inline-block";
+        adminPanel.style.display = "block"; // 显示管理员操作面板
+      } else {
+        loginBtn.style.display = "block";
+        statusText.style.display = "none";
+        adminPanel.style.display = "none"; // 隐藏管理员操作面板
+      }
+    }
+
+    // 3. 徽章分配功能（管理员专属）
+    function assignBadge() {
+      if (!isAdminLogin) {
+        alert("请先以管理员身份登录！");
+        return;
+      }
+
+      const userName = document.getElementById("userNameInput").value.trim();
+      const badgeType = document.getElementById("badgeTypeSelect").value;
+      const badgeText = document.getElementById("badgeTypeSelect").options[document.getElementById("badgeTypeSelect").selectedIndex].text.split("（")[0];
+
+      // 验证输入
+      if (!userName || !badgeType) {
+        alert("请输入用户名并选择徽章类型！");
+        return;
+      }
+
+      // 查找对应用户的徽章容器（用户名对应ID：张三->userZhangSan）
+      const userBadgeContainer = document.getElementById("user" + userName.charAt(0).toUpperCase() + userName.slice(1));
+      if (!userBadgeContainer) {
+        alert("未找到该用户！现有用户：张三、李四、王五");
+        return;
+      }
+
+      // 创建新徽章元素
+      const newBadge = document.createElement("span");
+      newBadge.className = `badge ${badgeType}`;
+      newBadge.textContent = badgeText;
+
+      // 添加徽章（避免重复添加）
+      const existingBadges = userBadgeContainer.querySelectorAll(`.${badgeType}`);
+      if (existingBadges.length === 0) {
+        userBadgeContainer.appendChild(newBadge);
+        alert(`成功为【${userName}】分配【${badgeText}】徽章！`);
+      } else {
+        alert(`【${userName}】已拥有【${badgeText}】徽章，无需重复分配！`);
+      }
+
+      // 清空输入框和选择框
+      document.getElementById("userNameInput").value = "";
+      document.getElementById("badgeTypeSelect").selectedIndex = 0;
+    }
+
+    // 4. 动漫搜索功能
+    function searchAnime() {
+      const searchInput = document.querySelector(".search-input");
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      if (!keyword) {
+        alert("请输入要搜索的动漫名称！");
+        return;
+      }
+
+      const animeCards = document.querySelectorAll(".anime-card");
+      let hasMatch = false;
+
+      animeCards.forEach(card => {
+        const animeName = card.querySelector(".anime-name").textContent.toLowerCase();
+        if (animeName.includes(keyword)) {
+          card.style.display = "block";
+          hasMatch = true;
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      if (!hasMatch) {
+        alert("未找到与「" + searchInput.value + "」相关的动漫！");
+        animeCards.forEach(card => {
+          card.style.display = "block";
+        });
+      }
+
+      searchInput.value = "";
+    }
+
+    // 按下回车键触发搜索
+    document.querySelector(".search-input").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        searchAnime();
+      }
+    });
   </script>
 </body>
 </html>
