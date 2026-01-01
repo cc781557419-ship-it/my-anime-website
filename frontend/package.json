@@ -1,0 +1,7 @@
+{
+  "name": "anime-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo '临时打包' && mkdir dist && echo '<h1>前端页面</h1>' > dist/index.html"
+  }
+}

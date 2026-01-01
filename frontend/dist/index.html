@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>动漫网站</title>
+  <style>
+    body { text-align: center; margin-top: 50px; }
+    h1 { color: #2c3e50; }
+    .api-test { margin-top: 20px; padding: 10px; background: #f5f5f5; }
+  </style>
+</head>
+<body>
+  <h1>我的动漫网站</h1>
+  <div class="api-test">
+    <p>测试后端接口：<span id="apiResult">加载中...</span></p>
+  </div>
+  <script>
+    // 测试后端健康检查接口
+    fetch('https://cc2928847907.pythonanywhere.com/health')
+      .then(res => res.text())
+      .then(data => document.getElementById('apiResult').innerText = '成功！后端正常')
+      .catch(err => document.getElementById('apiResult').innerText = '失败：' + err.message);
+  </script>
+</body>
+</html>
